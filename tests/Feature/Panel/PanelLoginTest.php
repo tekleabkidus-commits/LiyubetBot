@@ -77,3 +77,21 @@ it('restores a remembered admin after session loss and revokes the token on logo
     Auth::forgetGuards();
     $this->withCookie($cookieName, $cookieValue)->get('/admin')->assertRedirect('/admin/login');
 });
+
+it('does not register authenticator-app providers for the admin panel', function () {
+    expect(Filament::getPanel('admin')->getMultiFactorAuthenticationProviders())->toBeEmpty();
+});
+
+it('allows previously enrolled admins to sign in without an authenticator challenge', function () {
+    $admin = Admin::factory()->owner()->create();
+    $admin->saveAppAuthenticationSecret('JBSWY3DPEHPK3PXP');
+    Filament::setCurrentPanel(Filament::getPanel('admin'));
+
+    Livewire::test(Login::class)
+        ->set('data.email', $admin->email)
+        ->set('data.password', 'password')
+        ->call('authenticate')
+        ->assertHasNoErrors();
+
+    $this->assertAuthenticatedAs($admin, 'web');
+});

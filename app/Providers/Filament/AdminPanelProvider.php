@@ -4,7 +4,6 @@ namespace App\Providers\Filament;
 
 use App\Filament\Pages\Auth\Login;
 use App\Filament\Pages\Home;
-use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -29,7 +28,6 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->login(Login::class)->profile()
-            ->multiFactorAuthentication([AppAuthentication::make()], isRequired: fn () => ! app()->environment(['local', 'testing']))
             ->brandName('Liyubet Studio')->brandLogo(fn () => view('filament.brand'))->brandLogoHeight('40px')
             ->homeUrl(fn () => Home::getUrl())->sidebarWidth('240px')->sidebarCollapsibleOnDesktop()
             ->renderHook('panels::head.end', fn () => new HtmlString('<link rel="stylesheet" href="'.asset('css/betna-workspace.css').'"><link rel="stylesheet" href="'.asset('css/betna-chat.css').'"><link rel="stylesheet" href="'.asset('css/betna-2026.css').'?v=20261030betna"><link rel="stylesheet" href="'.asset('css/studio-reference.css').'?v=20261030betna"><link rel="stylesheet" href="'.asset('css/betna-theme.css').'?v=20261030betna"><link rel="icon" type="image/svg+xml" href="'.asset('liyubet-mark.svg').'"><link rel="stylesheet" href="'.asset('css/liyubet-rewards.css').'?v=20261113messages2">'))
