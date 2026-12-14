@@ -91,7 +91,7 @@ class EditBroadcast extends EditRecord
         $this->formState = $data;
 
         return [
-            'approved_at' => null, 'approved_by' => null,
+            'approved_at' => null, 'approved_by' => null, 'failure_reason' => null,
             'name' => $data['name'] ?? null, 'topic' => $data['topic'] ?? 'general', 'expires_at' => $data['expires_at'] ?? null, 'experiment' => $data['experiment'] ?? null,
             'type' => $data['type'],
             'audience_filter' => BroadcastFormState::audienceFilter($data),

@@ -111,5 +111,12 @@ class CreateBroadcast extends CreateRecord
             'draft' => null,
             default => $lifecycle->start($broadcast),
         };
+
+        if (in_array($state['timing_mode'] ?? 'draft', ['scheduled', 'recurring'], true)
+            && app(AudienceQuery::class)->estimatedCount($broadcast->audience_filter) >= (int) app(SettingsService::class)->get('campaigns.approval_threshold', 1000)) {
+            Notification::make()->title('Scheduled — Owner approval required')
+                ->body('Approve this campaign from Campaigns before it can send. Recurring campaigns need approval on the parent template.')
+                ->warning()->send();
+        }
     }
 }

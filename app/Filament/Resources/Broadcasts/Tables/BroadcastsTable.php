@@ -48,9 +48,11 @@ class BroadcastsTable
                         BroadcastStatus::Paused => 'warning',
                         BroadcastStatus::Cancelled, BroadcastStatus::Failed => 'danger',
                     })
-                    ->description(fn (Broadcast $record): ?string => $record->status === BroadcastStatus::Cancelled
-                        ? "Sent before cancellation: {$record->sent}"
-                        : null),
+                    ->description(fn (Broadcast $record): ?string => match (true) {
+                        $record->status === BroadcastStatus::Cancelled => "Sent before cancellation: {$record->sent}",
+                        in_array($record->status, [BroadcastStatus::Scheduled, BroadcastStatus::Failed], true) => $record->failure_reason,
+                        default => null,
+                    }),
                 TextColumn::make('recurrence')
                     ->label('Recurring')
                     ->formatStateUsing(fn (?array $state): string => $state === null ? '—' : ($state['frequency'] ?? '?'))
@@ -98,7 +100,7 @@ class BroadcastsTable
                             $record = Broadcast::query()->lockForUpdate()->findOrFail($record->id);
                             abort_unless(in_array($record->status, [BroadcastStatus::Draft, BroadcastStatus::Scheduled], true), 409);
                             app(CampaignValidator::class)->validate($record);
-                            $record->update(['approved_at' => now(), 'approved_by' => auth()->id()]);
+                            $record->update(['approved_at' => now(), 'approved_by' => auth()->id(), 'failure_reason' => null]);
                             app(AuditLogger::class)->log('campaign.approved', $record);
                         });
                     }),
@@ -108,7 +110,8 @@ class BroadcastsTable
                     ->label('Send')
                     ->icon('heroicon-o-paper-airplane')
                     ->color('success')
-                    ->visible(fn (Broadcast $record): bool => in_array($record->status, [BroadcastStatus::Draft, BroadcastStatus::Scheduled], true)
+                    ->visible(fn (Broadcast $record): bool => ! $record->isRecurring()
+                        && in_array($record->status, [BroadcastStatus::Draft, BroadcastStatus::Scheduled], true)
                         && auth()->user()->can('send', $record))
                     ->requiresConfirmation()
                     ->modalDescription(fn (Broadcast $record): string => 'This starts sending to the selected audience immediately. This cannot be undone once messages are delivered.')

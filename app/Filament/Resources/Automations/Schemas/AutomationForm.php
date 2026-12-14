@@ -32,6 +32,7 @@ class AutomationForm
                             ])
                             ->required()
                             ->live()
+                            ->helperText('Welcome journeys enroll new users after activation. Re-engagement journeys enroll users who meet the inactivity rule. Neither is a scheduled blast to everyone.')
                             ->native(false),
                         TextInput::make('trigger_config.inactive_days')
                             ->label('Inactive after (days)')
