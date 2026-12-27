@@ -22,7 +22,8 @@ beforeEach(function (): void {
 
 function automationImageStepEditor(): object
 {
-    return new class {
+    return new class
+    {
         use SavesAutomationSteps {
             saveSteps as public;
             fillStepsData as public;

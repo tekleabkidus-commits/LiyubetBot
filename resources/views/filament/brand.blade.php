@@ -1,1 +1,1 @@
-<div class="kb-logo"><span>L</span><div>Liyubet<small>Audience studio</small></div></div>
+<span class="kb-brand"><i>L</i>Liyubet</span>

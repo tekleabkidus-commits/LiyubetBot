@@ -22,6 +22,21 @@ class EditBroadcast extends EditRecord
 
     private array $formState = [];
 
+    public function getTitle(): string
+    {
+        return $this->record->displayName();
+    }
+
+    public function getBreadcrumbs(): array
+    {
+        return [];
+    }
+
+    protected function getRedirectUrl(): string
+    {
+        return BroadcastResource::getUrl();
+    }
+
     protected function getHeaderActions(): array
     {
         return [

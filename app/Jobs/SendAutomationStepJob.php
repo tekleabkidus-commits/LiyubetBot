@@ -121,7 +121,7 @@ class SendAutomationStepJob implements ShouldQueue
 
             return;
         }
-        $decision = app(ContactPolicy::class)->reserve($user, 'automation:'.$delivery->id, $conditions['topic'] ?? 'general');
+        $decision = app(ContactPolicy::class)->reserve($user, 'automation:'.$delivery->id, $conditions['topic'] ?? 'general', $delivery->created_at);
         if ($decision === 'skip') {
             DB::transaction(function () use ($delivery, $advancer) {
                 $this->failDelivery($delivery, 'user messaging preference');
