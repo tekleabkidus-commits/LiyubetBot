@@ -217,3 +217,16 @@ each batch ends with green tests, a batch report, and a stop for user review.
 - **Kept as it was**: rewards on by default, no preset website links, the starter menu, seeders,
   earlier migrations and translations.
 - Tests: **492 passed**. Tests of the earlier screens were updated to the new ones, none removed.
+
+### 2026-12-31 — Start replies are no longer lost
+- A welcome or join message that Telegram did not accept used to be dropped while the update was
+  marked processed. It now stays in the inbox and is tried three times in total: after 5 and 30
+  seconds, or after Telegram's longer `retry_after`. Permanent errors are recorded as failed.
+- `telegram_updates.available_at` (new, nullable) keeps duplicate jobs and `workspace:recover` from
+  sending early. Run `php artisan migrate --force` before the new workers start.
+- A retried first Start counts the tracking link, the inviter and the welcome journey once, and the
+  optional referral message can never repeat a delivered welcome.
+- `HttpTelegramClient` retries failed DNS, connect and TLS handshakes up to three times, over IPv4.
+  Timeouts are not retried there, because Telegram may have delivered the message.
+- Known limit: a long welcome with a picture can repeat the picture if only the text failed.
+- Tests: **517 passed**.
